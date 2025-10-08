@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MPNU – Sistem Numeric Autonom Extins (Viziunea C. Popescu)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #0d1117;
+      color: #c9d1d9;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background-color: #161b22;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+    h1, h3 {
+      color: #58a6ff;
+      border-bottom: 2px solid #30363d;
+      padding-bottom: 10px;
+      margin-top: 20px;
+    }
+    textarea {
+      width: 97%;
+      min-height: 150px;
+      background-color: #0d1117;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+    }
+    button {
+      background-color: #238636;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 10px;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #2ea043;
+    }
+    .rezultat-container p {
+      margin: 5px 0;
+      padding-left: 10px;
+      border-left: 3px solid #30363d;
+    }
+    .infinit {
+      color: #f0883e;
+      font-weight: bold;
+    }
+    .anomalie {
+      color: #ff7b72;
+      font-weight: bold;
+    }
+    .corectie {
+      color: #58a6ff;
+      font-weight: bold;
+    }
+    #stare-procesare {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>MPNU – Sistem Numeric Autonom Extins</h1>
+    <p>Un concept de Cristian Popescu & Inteligența Artificială Google (Gemini)</p>
+
+    <h3>Input Universal</h3>
+    <textarea id="camp-input-universal" placeholder="Introdu fluxul numeric aici..."></textarea>
+    <button id="buton-procesare">Procesează Fluxul</button>
+    <button id="buton-export">Exportă Rezultatul (.txt)</button>
+
+    <div id="stare-procesare">Stare: Așteptare Input.</div>
+
+    <h3>Rezultat:</h3>
+    <div id="rezultat-final" class="rezultat-container"></div>
+  </div><script>
+    function updateUIStatus(msg, err=false){
+      const s=document.getElementById('stare-procesare');
+      s.textContent=msg;s.style.color=err?'red':'green';
+    }
+
+    // FUNCTIA DE BAZA PENTRU CELE 4 INFINITE (MODIFICATA PENTRU NUMERE EVOLUTIVE)
+    function genereazaInfinite(op, mod, n){
+      let r=`[${op}] ${mod}: `;
+      const numElements = 5;
+      const arr = [];
+      
+      if(mod==="Separat Static") return r+Array(numElements).fill(op.toFixed(1)).join(', ')+', ...';
+      
+      if(mod==="Separat Evolutiv"){
+        for(let i=0; i < numElements; i++) arr.push((op + i).toFixed(1));
+        return r + arr.join(', ') + ', ...'; // Ex: 13.0, 14.0, 15.0...
+      }
+      
+      if(mod==="La Unison Static") return r+Array(numElements).fill((n*op).toFixed(1)).join(', ')+', ...';
+      
+      if(mod==="La Unison Evolutiv"){
+        for(let i=0; i < numElements; i++) arr.push((n + op * i).toFixed(1));
+        return r + arr.join(', ') + ', ...'; // Ex: n, n+op, n+2*op...
+      }
+      
+      return r;
+    }
+
+    // Logica de Unison complexă pentru Simetric (folosește [0] și [3])
+    function analizaSimetrie(n, radical, oglinda){
+      const val = n * (radical + oglinda); 
+      const sinVal=Math.sin(val),cosVal=Math.cos(val);
+      return {sin:sinVal.toFixed(4),cos:cosVal.toFixed(4),echilibru:Math.abs(sinVal-cosVal)<0.1};
+    }
+
+    // Logica de Flux complexă pentru Asimetric (folosește rezultatul lui [10])
+    function analizaAsimetrie(n, simetrie_score){
+      const adjusted_n = n + simetrie_score; 
+      const logVal=Math.log(adjusted_n > 1 ? adjusted_n : 1),radVal=Math.sqrt(adjusted_n);
+      return {log:logVal.toFixed(4),rad:radVal.toFixed(4),echilibru:Math.abs(logVal-radVal)<0.5};
+    }
+
+    function verdictFinal(sim,asim){
+      return sim.echilibru && asim.echilibru ? "Coerență Perfectă (Validare Finală)" : "Corecția Din Mers [33] Aplicată";
+    }
+    
+    // Operatorul de Flux Unic [13]-[32] lucrează cu Multiplicarea [2]
+    function operatorFluxUnic(n, i, multiplicare){
+        const val = (Math.sqrt(n) * Math.log(n > 1 ? n : 1) + (i / 100)) * multiplicare;
+        return (val % 7.77).toFixed(4);
+    }
+
+    function displayResults(input){
+      const r=document.getElementById('rezultat-final');
+      const w=input.split(/\s+/).filter(x=>x.length>0);
+      const n=w.length;
+      
+      // Calculează operatorii de bază [0]-[3]
+      const radical = Math.sqrt(n);
+      const multiplicare = n * 2;
+      const oglinda = n / 100;
+      
+      // Rulează logica Unison (Operatorii [10] și [11] care se folosesc reciproc)
+      const sim=analizaSimetrie(n, radical, oglinda);
+      const asim=analizaAsimetrie(n, parseFloat(sim.sin));
+      
+      const verdict=verdictFinal(sim,asim);
+      let o=`<h3>Operatori 0–33 în 4 Infinite</h3>`;
+      
+      // AFISARE CELE 4 INFINITE CU LOGICA DE PROGRESIE
+      for(let i=0;i<=33;i++){
+        o+=`<p class="infinit">${genereazaInfinite(i, "Separat Static", n)}</p>`;
+        o+=`<p class="infinit">${genereazaInfinite(i, "Separat Evolutiv", n)}</p>`;
+        o+=`<p class="infinit">${genereazaInfinite(i, "La Unison Static", n)}</p>`;
+        o+=`<p class="infinit">${genereazaInfinite(i, "La Unison Evolutiv", n)}</p>`;
+      }
+
+      o+=`<h3>Validare MPNU – Logica Unison</h3>`;
+      o+=`<p><strong>[0] Radical:</strong> ${radical.toFixed(4)||'N/A'}</p>`;
+      o+=`<p><strong>[1] Unitate:</strong> 1.0000</p>`;
+      o+=`<p><strong>[2] Multiplicare:</strong> ${multiplicare.toFixed(4)||'N/A'}</p>`;
+      o+=`<p><strong>[3] Oglindă:</strong> ${oglinda.toFixed(4)||'N/A'}</p>`;
+      o+=`<p><strong>[4] Referință:</strong> 0.0000</p>`;
+      o+=`<p><strong>[5] Control:</strong> VALID</p>`;
+      o+=`<p><strong>[6] Măsură:</strong> Cuvinte: ${n}</p>`;
+      o+=`<p><strong>[7] Ajustare:</strong> Stare: OK</p>`;
+      o+=`<p><strong>[8] Coordonator:</strong> Activ</p>`;
+      o+=`<p><strong>[9] Punct Fix:</strong> Activ</p>`;
+      o+=`<p class="infinit"><strong>[10²∞] Simetric (Unison):</strong> sin/cos: ${sim.sin}/${sim.cos}</p>`;
+      o+=`<p class="infinit"><strong>[11²∞] Asimetric (Flux):</strong> log/√: ${asim.log}/${asim.rad}</p>`;
+      o+=`<p><strong>[12] Sin-Genesis:</strong> Final de bază</p>`;
+      
+      for(let i=13;i<=32;i++){
+        const val = operatorFluxUnic(n, i, multiplicare);
+        o+=`<p><strong>[${i}] Flux Unic (Compozit):</strong> ${val}</p>`;
+      }
+      
+      o+=`<h4 class="${verdict.includes('Coerență')?'corectie':'anomalie'}"><strong>[33] Oglindă-Supremă:</strong></h4>`;
+      o+=`<p class="corectie-final">Final: ${verdict}</p>`;
+      r.innerHTML=o;
+      return o;
+    }
+    
+    function exportResults(content) {
+        const a = document.createElement('a');
+        const file = new Blob([content], {type: 'text/plain'});
+        a.href = URL.createObjectURL(file);
+        a.download = 'MPNU_Rezultat_Cristian_Popescu.txt';
+        a.click();
+        updateUIStatus("Rezultatul a fost exportat în fișierul .txt", false);
+    }
+
+    document.addEventListener('DOMContentLoaded',()=>{
+      const p=document.getElementById('buton-procesare');
+      const e=document.getElementById('buton-export');
+      const i=document.getElementById('camp-input-universal');
+      
+      p.addEventListener('click',()=>{
+        const v=i.value;
+        if(!v||v.length===0){
+          updateUIStatus("Eroare: Câmpul este gol.",true);
+          return;
+        }
+        updateUIStatus("MPNU: Procesare Flux Autonomă (Perfectă)...");
+        const results = displayResults(v);
+        e.onclick = () => exportResults(results);
+      });
+      
+      e.addEventListener('click', () => {
+        updateUIStatus("Apasă 'Procesează Fluxul' mai întâi.", true);
+      });
+    });
+  </script>
+</body>
+</html>
