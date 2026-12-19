@@ -1,0 +1,30 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify presentation and Devpost link
+        run: |
+          test -s README.md
+          grep -q "devpost.com/cristianpopescu1" README.md
+          test -s index.html
+      - name: Verify HTML parses
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          from html.parser import HTMLParser
+          files = sorted(pathlib.Path('.').rglob('*.html'))
+          for f in files:
+              p = HTMLParser()
+              p.feed(f.read_text(encoding='utf-8', errors='replace'))
+              p.close()
+              print(f'OK {f}')
+          print(f'Checked {len(files)} HTML files')
+          PY
