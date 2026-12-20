@@ -1,5 +1,7 @@
 # Quantum — Motorul de procesare numerică universală
 
+> **How to read this work:** The documents are the showcase of the architecture. The technical proof lies in the separate code files, verified by running them — not in copying from the document.
+
 **Autor:** Cristian Popescu — Logos Dual  
 **Devpost:** https://devpost.com/cristianpopescu1  
 **GitHub:** https://github.com/cronosrescris-ui
